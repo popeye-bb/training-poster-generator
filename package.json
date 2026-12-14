@@ -1,0 +1,8 @@
+{
+  "name": "training-poster-generator",
+  "version": "0.1.0",
+  "description": "填表生成培训海报，导出 PNG。零依赖、纯前端。",
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "license": "MIT"
+}

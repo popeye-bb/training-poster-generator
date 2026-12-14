@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>培训海报生成器 · Training Poster Generator</title>
+<link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+<header>
+  <h1>培训海报生成器</h1>
+  <p>填表即可生成培训海报，导出 PNG。无需安装、无需注册，数据只留在你的浏览器里。</p>
+</header>
+<main>
+  <section class="panel" aria-label="海报内容">
+    <label>主标题 <input id="title" value="AI 工具实战训练营"></label>
+    <label>副标题 <input id="subtitle" value="从零上手，把重复工作交给智能体"></label>
+    <label>讲师 <input id="speaker" value="主讲：张老师"></label>
+    <label>时间 <input id="time" value="2026年12月20日 14:00–17:00"></label>
+    <label>地点 <input id="place" value="成都 · 线下小班 + 线上直播"></label>
+    <label>报名方式 <input id="signup" value="扫码报名 · 限额 30 人"></label>
+    <label>主办方 <input id="org" value="某某学习社区"></label>
+    <label>模板
+      <select id="template">
+        <option value="classic">经典竖版</option>
+        <option value="bold">大字冲击</option>
+        <option value="minimal">极简留白</option>
+        <option value="split">上下分栏</option>
+      </select>
+    </label>
+    <label>配色
+      <select id="theme">
+        <option value="ink">墨蓝金</option>
+        <option value="forest">森绿米白</option>
+        <option value="sunset">落日橙</option>
+        <option value="plum">梅子紫</option>
+      </select>
+    </label>
+    <div class="actions">
+      <button id="download" type="button">导出 PNG</button>
+      <button id="random" type="button">随机搭配</button>
+      <button id="exportJson" type="button">导出配置</button>
+      <label class="file">导入配置 <input id="importJson" type="file" accept="application/json" hidden></label>
+    </div>
+    <p class="hint">提示：标题建议不超过 16 个字；导出尺寸 1080×1440，适合微信群、朋友圈和小红书。</p>
+  </section>
+  <section class="preview" aria-label="海报预览">
+    <canvas id="poster" width="1080" height="1440"></canvas>
+  </section>
+</main>
+<footer>MIT License · 欢迎提交模板与配色 · <a href="https://github.com/popeye-bb/training-poster-generator">GitHub</a></footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>
