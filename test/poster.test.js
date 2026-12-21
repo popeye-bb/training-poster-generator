@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { wrapText, validateConfig, THEMES, TEMPLATES } from "../src/poster.js";
+import { readFileSync } from "node:fs";
+import { wrapText, validateConfig, parseConfig, THEMES, TEMPLATES } from "../src/poster.js";
 
 const measure = (s) => [...s].length * 10;
 
@@ -20,4 +21,48 @@ test("validateConfig requires title", () => {
 test("themes and templates are non-empty", () => {
   assert.ok(Object.keys(THEMES).length >= 4);
   assert.ok(TEMPLATES.length >= 4);
+});
+test("validateConfig rejects unknown template and theme", () => {
+  const errors = validateConfig({ title: "x", template: "nope", theme: "nope" });
+  assert.ok(errors.some((e) => e.includes("unknown template")));
+  assert.ok(errors.some((e) => e.includes("unknown theme")));
+});
+test("validateConfig does not throw on malformed config", () => {
+  for (const cfg of [null, undefined, "x", 42, [], { title: 123 }, { title: "   " }]) {
+    assert.ok(validateConfig(cfg).length > 0, `expected errors for ${JSON.stringify(cfg)}`);
+  }
+});
+test("wrapText keeps a character wider than maxWidth", () => {
+  assert.deepEqual(wrapText("ab", 5, measure), ["a", "b"]);
+});
+test("validateConfig rejects inherited property names as theme", () => {
+  for (const theme of ["toString", "constructor", "hasOwnProperty"]) {
+    const errors = validateConfig({ title: "x", theme });
+    assert.ok(errors.some((e) => e.includes("unknown theme")), `theme ${theme} should be rejected`);
+  }
+});
+test("validateConfig rejects non-string optional text fields", () => {
+  const errors = validateConfig({ title: "x", subtitle: 42, highlights: ["a"], speaker: null });
+  assert.ok(errors.some((e) => e.includes("subtitle must be a string")));
+  assert.ok(errors.some((e) => e.includes("highlights must be a string")));
+  assert.ok(!errors.some((e) => e.includes("speaker")), "null optional field is allowed");
+});
+test("example config is valid", () => {
+  const cfg = JSON.parse(readFileSync(new URL("../examples/ai-training.json", import.meta.url), "utf8"));
+  assert.deepEqual(validateConfig(cfg), []);
+});
+test("parseConfig rejects invalid JSON and invalid config", () => {
+  assert.equal(parseConfig("{not json").config, null);
+  assert.ok(parseConfig("{not json").errors.length > 0);
+  assert.equal(parseConfig(JSON.stringify({ subtitle: "no title" })).config, null);
+  assert.equal(parseConfig(JSON.stringify({ title: "x", theme: "toString" })).config, null);
+});
+test("parseConfig normalizes partial config and drops unknown keys", () => {
+  const { config, errors } = parseConfig(JSON.stringify({ title: "x", bogus: 1 }));
+  assert.deepEqual(errors, []);
+  assert.equal(config.title, "x");
+  assert.equal(config.subtitle, "");
+  assert.equal(config.template, "classic");
+  assert.equal(config.theme, "ink");
+  assert.ok(!("bogus" in config));
 });

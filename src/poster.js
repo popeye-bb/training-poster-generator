@@ -20,10 +20,51 @@ export function wrapText(text, maxWidth, measure) {
   return lines;
 }
 
+export const CONFIG_FIELDS = ["title", "subtitle", "speaker", "time", "place", "signup", "org", "highlights", "template", "theme"];
+
+/**
+ * Parse an imported config JSON string. Returns { config, errors }:
+ * config is null when errors is non-empty. A valid config is normalized
+ * to exactly CONFIG_FIELDS (missing text fields become "", template/theme
+ * get defaults, unknown keys are dropped) so importing a partial config
+ * never leaves stale values from the previous poster in place.
+ */
+export function parseConfig(text) {
+  let cfg;
+  try {
+    cfg = JSON.parse(text);
+  } catch {
+    return { config: null, errors: ["invalid JSON"] };
+  }
+  const errors = validateConfig(cfg);
+  if (errors.length) return { config: null, errors };
+  const config = {};
+  for (const field of CONFIG_FIELDS) config[field] = cfg[field] ?? "";
+  if (!config.template) config.template = TEMPLATES[0];
+  if (!config.theme) config.theme = Object.keys(THEMES)[0];
+  return { config, errors: [] };
+}
+
 export function validateConfig(cfg) {
+  if (!cfg || typeof cfg !== "object" || Array.isArray(cfg)) {
+    return ["config must be an object"];
+  }
   const errors = [];
-  if (!cfg.title?.trim()) errors.push("title is required");
-  if (cfg.template && !TEMPLATES.includes(cfg.template)) errors.push(`unknown template: ${cfg.template}`);
-  if (cfg.theme && !(cfg.theme in THEMES)) errors.push(`unknown theme: ${cfg.theme}`);
+  if (typeof cfg.title !== "string" || !cfg.title.trim()) errors.push("title is required");
+  // Optional text fields are fed to .trim()/.split() when drawing, so a
+  // non-string value from an imported JSON config must be caught here.
+  for (const field of ["subtitle", "speaker", "time", "place", "signup", "org", "highlights"]) {
+    if (cfg[field] != null && typeof cfg[field] !== "string") {
+      errors.push(`${field} must be a string`);
+    }
+  }
+  if (cfg.template && !TEMPLATES.includes(cfg.template)) {
+    errors.push(`unknown template: ${String(cfg.template)}`);
+  }
+  // Object.hasOwn, not `in`: "toString"/"constructor" are inherited
+  // properties and would otherwise pass as valid theme names.
+  if (cfg.theme && (typeof cfg.theme !== "string" || !Object.hasOwn(THEMES, cfg.theme))) {
+    errors.push(`unknown theme: ${String(cfg.theme)}`);
+  }
   return errors;
 }
