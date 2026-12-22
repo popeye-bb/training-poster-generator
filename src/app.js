@@ -1,4 +1,4 @@
-import { THEMES, TEMPLATES, wrapText, parseConfig, validateConfig, CONFIG_FIELDS } from "./poster.js";
+import { THEMES, TEMPLATES, wrapText, parseConfig, validateConfig, CONFIG_FIELDS, posterFilename } from "./poster.js";
 
 const FIELDS = CONFIG_FIELDS;
 const $ = (id) => document.getElementById(id);
@@ -144,7 +144,7 @@ render();
 
 $("download").addEventListener("click", () => {
   const a = document.createElement("a");
-  a.download = `${read().title || "poster"}.png`;
+  a.download = posterFilename(read().title);
   a.href = canvas.toDataURL("image/png");
   a.click();
 });

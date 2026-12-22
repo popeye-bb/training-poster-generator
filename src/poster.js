@@ -68,3 +68,21 @@ export function validateConfig(cfg) {
   }
   return errors;
 }
+
+/**
+ * Build a safe download filename from the poster title. Titles routinely
+ * contain characters that are illegal in filenames ("/", ":", "?", …) or
+ * leading/trailing dots and spaces, which browsers silently mangle or
+ * truncate; normalize them here so the saved PNG keeps a predictable name.
+ */
+export function posterFilename(title) {
+  const base = String(title ?? "")
+    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^\.+|\.+$/g, "")
+    .trim()
+    .slice(0, 80)
+    .trim();
+  return `${base || "poster"}.png`;
+}

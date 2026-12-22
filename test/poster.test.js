@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { wrapText, validateConfig, parseConfig, THEMES, TEMPLATES } from "../src/poster.js";
+import { wrapText, validateConfig, parseConfig, posterFilename, THEMES, TEMPLATES } from "../src/poster.js";
 
 const measure = (s) => [...s].length * 10;
 
@@ -65,4 +65,14 @@ test("parseConfig normalizes partial config and drops unknown keys", () => {
   assert.equal(config.template, "classic");
   assert.equal(config.theme, "ink");
   assert.ok(!("bogus" in config));
+});
+
+test("posterFilename strips filename-illegal characters", () => {
+  assert.equal(posterFilename("AI/培训: 入门?"), "AI 培训 入门.png");
+  assert.equal(posterFilename("  ..标题..  "), "标题.png");
+});
+test("posterFilename falls back and caps length", () => {
+  assert.equal(posterFilename(""), "poster.png");
+  assert.equal(posterFilename("///"), "poster.png");
+  assert.equal(posterFilename("x".repeat(200)), `${"x".repeat(80)}.png`);
 });
