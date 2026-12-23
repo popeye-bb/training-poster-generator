@@ -76,13 +76,21 @@ export function validateConfig(cfg) {
  * truncate; normalize them here so the saved PNG keeps a predictable name.
  */
 export function posterFilename(title) {
-  const base = String(title ?? "")
+  let base = String(title ?? "")
     .replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
     .replace(/^\.+|\.+$/g, "")
-    .trim()
-    .slice(0, 80)
     .trim();
+  // Truncate by code point, not UTF-16 unit, so the 80-char cap never
+  // splits an emoji into a lone surrogate; re-trim dots/spaces the cut
+  // may have exposed at the end (Windows strips those silently).
+  base = [...base].slice(0, 80).join("").replace(/[\s.]+$/g, "");
+  // Windows reserves device names (CON, PRN, AUX, NUL, COM1-9, LPT1-9)
+  // with any extension, so "CON.png" cannot be saved there; break the
+  // reserved stem with an underscore.
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(base)) {
+    base = base.replace(/^([^.]*)/, "$1_");
+  }
   return `${base || "poster"}.png`;
 }

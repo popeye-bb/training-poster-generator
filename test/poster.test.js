@@ -76,3 +76,15 @@ test("posterFilename falls back and caps length", () => {
   assert.equal(posterFilename("///"), "poster.png");
   assert.equal(posterFilename("x".repeat(200)), `${"x".repeat(80)}.png`);
 });
+
+test("posterFilename avoids Windows reserved device names", () => {
+  assert.equal(posterFilename("CON"), "CON_.png");
+  assert.equal(posterFilename("com1"), "com1_.png");
+  assert.equal(posterFilename("NUL.txt"), "NUL_.txt.png");
+  assert.equal(posterFilename("CONSOLE 入门"), "CONSOLE 入门.png");
+});
+test("posterFilename truncation does not split emoji", () => {
+  const name = posterFilename("x".repeat(79) + "😀abc");
+  assert.equal(name, `${"x".repeat(79)}😀.png`);
+  assert.equal(posterFilename("x".repeat(79) + ".abc"), `${"x".repeat(79)}.png`);
+});
