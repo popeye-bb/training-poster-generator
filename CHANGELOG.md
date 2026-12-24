@@ -2,6 +2,12 @@
 
 本项目每日维护一次，记录真实发生的改动；没有功能改动的日子只做巡检并在此留痕。
 
+## 2026-12-24
+
+- 修复 GitHub 版 `index.html` 缺「亮点标签」输入框的问题：`src/app.js` 的亮点标签（chips）绘制与配置字段 `highlights` 一直在，但表单里没有对应元素，亮点标签永远画不出来，导入配置里的 `highlights` 也会在读取时被丢掉。已按 GitHub 现版为底补回该输入框（保留朋友圈宣发工作台入口链接，未用本地旧版覆盖）。
+- 补回归测试 1 个（`CONFIG_FIELDS` 每个字段在 `index.html` 里都有对应表单元素），单元测试由 17 个增至 18 个，全部通过。
+- 巡检：开放 issue 为 0；GitHub 最新提交为 2026-12-23 的每日维护提交；`src/poster.js`、`src/app.js`、`test/poster.test.js`、`CHANGELOG.md` 本地与 GitHub 逐文件 SHA 一致，`index.html` 与 `README.md` 本地落后于 GitHub（缺 moments 入口与说明），本次只补 `index.html` 的亮点标签框。
+
 ## 2026-12-23
 
 - 续修 `posterFilename` 两个边角：标题恰为 Windows 保留设备名（`CON`/`PRN`/`AUX`/`NUL`/`COM1-9`/`LPT1-9`，带任何扩展名都保留）时在词干后加下划线（如 `CON_.png`），此前在 Windows 上无法保存；80 字限长改按码点截断，不再把 emoji 切成孤立代理字符，截断后露出的尾部点/空格也一并去掉。
