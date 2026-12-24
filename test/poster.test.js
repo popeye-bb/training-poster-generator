@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { wrapText, validateConfig, parseConfig, posterFilename, THEMES, TEMPLATES } from "../src/poster.js";
+import { wrapText, validateConfig, parseConfig, posterFilename, CONFIG_FIELDS, THEMES, TEMPLATES } from "../src/poster.js";
 
 const measure = (s) => [...s].length * 10;
 
@@ -87,4 +87,11 @@ test("posterFilename truncation does not split emoji", () => {
   const name = posterFilename("x".repeat(79) + "😀abc");
   assert.equal(name, `${"x".repeat(79)}😀.png`);
   assert.equal(posterFilename("x".repeat(79) + ".abc"), `${"x".repeat(79)}.png`);
+});
+
+test("every config field has a form element in index.html", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  for (const field of CONFIG_FIELDS) {
+    assert.ok(html.includes(`id="${field}"`), `index.html is missing #${field}; its value would be lost on read/import`);
+  }
 });
