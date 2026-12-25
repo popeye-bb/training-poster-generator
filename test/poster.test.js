@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { wrapText, validateConfig, parseConfig, posterFilename, CONFIG_FIELDS, THEMES, TEMPLATES } from "../src/poster.js";
+import { wrapText, validateConfig, parseConfig, posterFilename, parseHighlights, layoutChips, CONFIG_FIELDS, THEMES, TEMPLATES } from "../src/poster.js";
 
 const measure = (s) => [...s].length * 10;
 
@@ -94,4 +94,27 @@ test("every config field has a form element in index.html", () => {
   for (const field of CONFIG_FIELDS) {
     assert.ok(html.includes(`id="${field}"`), `index.html is missing #${field}; its value would be lost on read/import`);
   }
+});
+
+test("parseHighlights splits on common separators and caps at 4", () => {
+  assert.deepEqual(parseHighlights("实操、答疑；资料"), ["实操", "答疑", "资料"]);
+  assert.deepEqual(parseHighlights("a,b，c;d\ne"), ["a", "b", "c", "d"]);
+  assert.deepEqual(parseHighlights("  , ，"), []);
+  assert.deepEqual(parseHighlights(null), []);
+});
+
+test("layoutChips wraps chips that would cross the right edge", () => {
+  // measure: 10px/char, chip padX 56, gap 20 -> each 4-char chip is 96 wide
+  const { placed, height } = layoutChips(["一二三四", "五六七八", "九十甲乙"], 220, measure);
+  assert.deepEqual(placed.map((c) => [c.x, c.y]), [[0, 0], [116, 0], [0, 74]]);
+  assert.equal(height, 74 + 58);
+  for (const chip of placed) assert.ok(chip.x + chip.w <= 220);
+  assert.deepEqual(layoutChips([], 220, measure), { placed: [], height: 0 });
+});
+
+test("layoutChips truncates a single overlong tag with an ellipsis", () => {
+  const { placed } = layoutChips(["一二三四五六七八九十"], 120, measure);
+  assert.equal(placed.length, 1);
+  assert.ok(placed[0].text.endsWith("…"));
+  assert.ok(placed[0].x + placed[0].w <= 120);
 });
