@@ -23,6 +23,43 @@ export function wrapText(text, maxWidth, measure) {
 export const CONFIG_FIELDS = ["title", "subtitle", "speaker", "time", "place", "signup", "org", "highlights", "template", "theme"];
 
 /**
+ * Split the highlights field into at most 4 tags. Users separate tags
+ * with whatever punctuation is at hand (",", "，", "、", ";", "；" or a
+ * newline), so accept all of them instead of drawing one giant chip.
+ */
+export function parseHighlights(str) {
+  return String(str ?? "")
+    .split(/[,，、;；\n]/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 4);
+}
+
+/**
+ * Lay out highlight chips left to right within maxWidth, wrapping to a
+ * new row when the next chip would cross the right edge (four long tags
+ * used to run off the poster). A single tag wider than maxWidth is
+ * truncated with an ellipsis. `measure` is a canvas-like text measurer;
+ * returned x/y are relative to the chips block's top-left corner.
+ */
+export function layoutChips(items, maxWidth, measure, { padX = 56, gap = 20, rowGap = 16, height = 58 } = {}) {
+  const placed = [];
+  let cx = 0, cy = 0;
+  for (let text of items) {
+    if (measure(text) + padX > maxWidth) {
+      const chars = [...text];
+      while (chars.length && measure(chars.join("") + "…") + padX > maxWidth) chars.pop();
+      text = chars.join("") + "…";
+    }
+    const w = Math.min(measure(text) + padX, maxWidth);
+    if (cx > 0 && cx + w > maxWidth) { cx = 0; cy += height + rowGap; }
+    placed.push({ text, x: cx, y: cy, w });
+    cx += w + gap;
+  }
+  return { placed, height: placed.length ? cy + height : 0 };
+}
+
+/**
  * Parse an imported config JSON string. Returns { config, errors }:
  * config is null when errors is non-empty. A valid config is normalized
  * to exactly CONFIG_FIELDS (missing text fields become "", template/theme
