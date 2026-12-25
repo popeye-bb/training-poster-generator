@@ -1,4 +1,4 @@
-import { THEMES, TEMPLATES, wrapText, parseConfig, validateConfig, CONFIG_FIELDS, posterFilename } from "./poster.js";
+import { THEMES, TEMPLATES, wrapText, parseConfig, validateConfig, CONFIG_FIELDS, posterFilename, parseHighlights, layoutChips } from "./poster.js";
 
 const FIELDS = CONFIG_FIELDS;
 const $ = (id) => document.getElementById(id);
@@ -60,17 +60,17 @@ function backdrop(t) {
 }
 
 function chips(cfg, t, x, y) {
-  const items = (cfg.highlights || "").split(/[,，]/).map((s) => s.trim()).filter(Boolean).slice(0, 4);
-  let cx = x;
+  const items = parseHighlights(cfg.highlights);
   ctx.font = `600 32px ${FONT}`;
-  for (const it of items) {
-    const w = ctx.measureText(it).width + 56;
+  // Wrap within the poster's content width: four long tags used to run
+  // straight off the right edge of the canvas.
+  const { placed, height } = layoutChips(items, W - x * 2, (s) => ctx.measureText(s).width);
+  for (const chip of placed) {
     ctx.strokeStyle = t.accent; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(cx, y, w, 58, 29); ctx.stroke();
-    text(it, cx + w / 2, y + 11, `600 32px ${FONT}`, t.text, "center");
-    cx += w + 20;
+    ctx.beginPath(); ctx.roundRect(x + chip.x, y + chip.y, chip.w, 58, 29); ctx.stroke();
+    text(chip.text, x + chip.x + chip.w / 2, y + chip.y + 11, `600 32px ${FONT}`, t.text, "center");
   }
-  return items.length ? y + 58 : y;
+  return y + height;
 }
 
 function infoCard(cfg, t, x, y, w) {
